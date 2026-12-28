@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ميزانية البيت المشتركة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --car: #2563eb;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --husband: #0284c7;
+      --wife: #db2777;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 18px 16px 24px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 4px 14px rgba(15, 118, 110, 0.2);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .header-title { font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .sync-badge {
+      font-size: 11px; background: rgba(255,255,255,0.18); padding: 4px 10px;
+      border-radius: 20px; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; display: inline-block; }
+    .header-controls { display: flex; gap: 8px; align-items: center; }
+    .month-select {
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; outline: none;
+    }
+    .month-select option { color: var(--text); background: #fff; }
+    .icon-btn {
+      background: rgba(255,255,255,0.18); border: none; color: #fff; width: 34px; height: 34px;
+      border-radius: 10px; font-size: 16px; cursor: pointer; display: grid; place-items: center;
+    }
+
+    /* Main Budget Card */
+    .total-box {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px; padding: 14px;
+    }
+    .total-row { display: flex; justify-content: space-between; align-items: center; }
+    .total-label { font-size: 13px; opacity: 0.9; }
+    .total-amount { font-size: 25px; font-weight: 800; }
+    .progress-bg { background: rgba(255,255,255,0.25); height: 8px; border-radius: 99px; overflow: hidden; margin: 10px 0 8px; }
+    .progress-fill { background: #4ade80; height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+    .total-sub { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: 0.95; }
+    .edit-budget-pill {
+      background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35);
+      color: #fff; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    .container { max-width: 600px; margin: -12px auto 0; padding: 0 14px; }
+
+    /* Split Cards (Home vs Car) */
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .split-card {
+      background: var(--card); border-radius: var(--radius); padding: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border);
+    }
+    .split-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .split-rem { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .mini-bar { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+    .mini-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+    .split-foot { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+    .quick-adj { display: flex; gap: 4px; margin-top: 8px; }
+    .adj-btn {
+      flex: 1; border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+      border-radius: 8px; padding: 4px 0; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .adj-btn:active { background: #e2e8f0; }
+
+    /* Payer Summary */
+    .payers-card {
+      background: var(--card); border-radius: var(--radius); padding: 12px 14px;
+      margin-bottom: 14px; border: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center;
+    }
+    .payer-item { text-align: center; }
+    .payer-name { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .payer-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .divider-v { width: 1px; height: 30px; background: var(--border); }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 16px;
+      margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .sec-title { font-size: 15px; font-weight: 800; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px;
+      font-size: 14px; background: #f8fafc; color: var(--text); outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); background: #fff; }
+    .payer-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .payer-btn {
+      padding: 10px; border: 1.5px solid var(--border); border-radius: 12px; background: #f8fafc;
+      font-weight: 700; font-size: 14px; cursor: pointer; text-align: center; transition: 0.2s;
+    }
+    .payer-btn.active-h { border-color: var(--husband); background: #e0f2fe; color: var(--husband); }
+    .payer-btn.active-w { border-color: var(--wife); background: #fce7f3; color: var(--wife); }
+
+    .btn-primary {
+      width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none;
+      border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 6px;
+    }
+    .btn-primary:active { transform: scale(0.99); }
+
+    /* Categories Breakdown */
+    .cat-item { margin-bottom: 12px; }
+    .cat-item:last-child { margin-bottom: 0; }
+    .cat-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 4px; }
+    .cat-name { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .badge-type { font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+    .type-fixed { background: #fef3c7; color: #92400e; }
+    .type-var { background: #e0f2fe; color: #075985; }
+    .type-car { background: #dbeafe; color: #1e40af; }
+
+    /* Transactions List */
+    .filter-row { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .chip {
+      padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border); background: #f8fafc;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-info { display: flex; flex-direction: column; gap: 2px; }
+    .tx-title { font-weight: 700; font-size: 14px; }
+    .tx-meta { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .tag-h { color: var(--husband); font-weight: 700; }
+    .tag-w { color: var(--wife); font-weight: 700; }
+    .tx-right { display: flex; align-items: center; gap: 8px; }
+    .tx-amt { font-weight: 800; font-size: 15px; }
+    .del-btn {
+      background: #fee2e2; color: var(--danger); border: none; width: 26px; height: 26px;
+      border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 800;
+    }
+
+    /* Bottom Nav */
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 50;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 19px; }
+    .nav-btn.active { color: var(--primary); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 440px; padding: 18px;
+      max-height: 88vh; overflow-y: auto;
+    }
+    .scope-box {
+      background: #f1f5f9; border-radius: 12px; padding: 10px; margin-top: 10px;
+      display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 700;
+    }
+    .scope-opt { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .scope-opt input { width: auto; }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-sec {
+      flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: #f8fafc; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .btn-wa {
+      flex: 1; padding: 10px; border-radius: 12px; border: none;
+      background: #16a34a; color: #fff; font-weight: 700; cursor: pointer; font-size: 13px;
+    }
+    .code-box {
+      background: #f1f5f9; border: 1.5px dashed var(--primary); padding: 12px; border-radius: 12px;
+      text-align: center; font-size: 20px; font-weight: 800; letter-spacing: 2px; color: var(--primary-dark);
+      margin: 10px 0;
+    }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: #fff; padding: 9px 18px; border-radius: 99px;
+      font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<div id="toast" class="toast">تم الحفظ</div>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-title">🏠 مصاريف البيت</div>
+      <div class="sync-badge"><span class="dot"></span> <span id="syncStatusText">متصل • BAYT-5662</span></div>
+    </div>
+    <div class="header-controls">
+      <select id="monthSelect" class="month-select"></select>
+      <button class="icon-btn" onclick="openSettings()" title="تعديل الميزانية والإعدادات">⚙️</button>
+    </div>
+  </div>
+
+  <div class="total-box">
+    <div class="total-row">
+      <span class="total-label">المتبقي من الميزانية الإجمالية</span>
+      <span class="total-amount" id="totalRemaining">3,000 ر.س</span>
+    </div>
+    <div class="progress-bg"><div class="progress-fill" id="totalBar" style="width: 0%"></div></div>
+    <div class="total-sub">
+      <span>المصروف: <strong id="totalSpent">0 ر.س</strong></span>
+      <button class="edit-budget-pill" onclick="openSettings()">
+        الميزانية: <strong id="totalBudgetDisplay">3,000 ر.س</strong> ✏️
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Split Summary: Home vs Car -->
+  <div class="split-grid">
+    <div class="split-card">
+      <div class="split-head"><span>🏡 ميزانية البيت</span><span id="homePct">0%</span></div>
+      <div class="split-rem" style="color: var(--primary);" id="homeRem">2,000 ر.س</div>
+      <div class="mini-bar"><div class="mini-fill" id="homeBar" style="width:0%; background: var(--primary);"></div></div>
+      <div class="split-foot"><span>صُرف: <b id="homeSpent">0</b></span><span>من <b id="homeBudget">2,000</b></span></div>
+      <div class="quick-adj">
+        <button class="adj-btn" onclick="quickAdjustBudget('home', -100)">-100</button>
+        <button class="adj-btn" onclick="quickAdjustBudget('home', 100)">+100</button>
+        <button class="adj-btn" onclick="quickAdjustBudget('home', 500)">+500</button>
+      </div>
+    </div>
+
+    <div class="split-card">
+      <div class="split-head"><span>⛽ السيارة والبنزين</span><span id="carPct">0%</span></div>
+      <div class="split-rem" style="color: var(--car);" id="carRem">1,000 ر.س</div>
+      <div class="mini-bar"><div class="mini-fill" id="carBar" style="width:0%; background: var(--car);"></div></div>
+      <div class="split-foot"><span>صُرف: <b id="carSpent">0</b></span><span>من <b id="carBudget">1,000</b></span></div>
+      <div class="quick-adj">
+        <button class="adj-btn" onclick="quickAdjustBudget('car', -100)">-100</button>
+        <button class="adj-btn" onclick="quickAdjustBudget('car', 100)">+100</button>
+        <button class="adj-btn" onclick="quickAdjustBudget('car', 500)">+500</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payers Split -->
+  <div class="payers-card">
+    <div class="payer-item">
+      <div class="payer-name" id="labelHusbandSummary">👨 دفع الزوج</div>
+      <div class="payer-val" style="color: var(--husband);" id="husbandTotal">0 ر.س</div>
+    </div>
+    <div class="divider-v"></div>
+    <div class="payer-item">
+      <div class="payer-name" id="labelWifeSummary">👩 دفعت الزوجة</div>
+      <div class="payer-val" style="color: var(--wife);" id="wifeTotal">0 ر.س</div>
+    </div>
+  </div>
+
+  <!-- VIEW 1: ADD & OVERVIEW -->
+  <div id="view-home" class="view active">
+    <div class="card">
+      <h3 class="sec-title">➕ تسجيل مصروف جديد</h3>
+      <form id="expenseForm" class="form-grid">
+        <div>
+          <label>المبلغ (ريال)</label>
+          <input type="number" id="amountInput" step="0.01" min="0.5" placeholder="0.00" required />
+        </div>
+        <div>
+          <label>التصنيف</label>
+          <select id="catInput"></select>
+        </div>
+        <div class="full">
+          <label>البيان / ملاحظة (اختياري)</label>
+          <input type="text" id="noteInput" placeholder="مثال: مقاضي الأسبوع، بنزين 91، فاتورة..." />
+        </div>
+        <div class="full">
+          <label>من قام بالدفع؟</label>
+          <div class="payer-toggle">
+            <div class="payer-btn active-h" id="btnPayerH" onclick="selectPayer('husband')">👨 الزوج</div>
+            <div class="payer-btn" id="btnPayerW" onclick="selectPayer('wife')">👩 الزوجة</div>
+          </div>
+        </div>
+        <div class="full">
+          <button type="submit" class="btn-primary">حفظ المصروف</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">📊 تفاصيل البنود</h3>
+      <div id="categoriesList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: HISTORY -->
+  <div id="view-history" class="view">
+    <div class="card">
+      <h3 class="sec-title">
+        <span>🧾 سجل العمليات</span>
+        <button class="chip" onclick="exportCSV()">📥 تصدير Excel</button>
+      </h3>
+      <div class="filter-row">
+        <button class="chip active" onclick="setFilter('all', this)">الكل</button>
+        <button class="chip" onclick="setFilter('husband', this)" id="filterH">الزوج</button>
+        <button class="chip" onclick="setFilter('wife', this)" id="filterW">الزوجة</button>
+        <button class="chip" onclick="setFilter('car', this)">⛽ السيارة</button>
+      </div>
+      <div id="txList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: SYNC & SHARE -->
+  <div id="view-sync" class="view">
+    <div class="card">
+      <h3 class="sec-title">🔗 الربط والمزامنة بين الزوجين</h3>
+      <p style="font-size: 13px; color: var(--muted); margin-top: 0;">
+        استخدموا نفس رمز البيت على جوالك وجوال زوجتك لتتحدث المصاريف والميزانية تلقائياً:
+      </p>
+      <div class="code-box" id="roomCodeDisplay">BAYT-5662</div>
+      <div class="btn-row">
+        <button class="btn-sec" onclick="copyRoomCode()">📋 نسخ الرمز</button>
+        <button class="btn-wa" onclick="shareWhatsApp()">📲 إرسال ملخص واتساب</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="sec-title">🚪 الانضمام لرمز بيت آخر</h3>
+      <div style="display: flex; gap: 8px;">
+        <input type="text" id="joinCodeInput" placeholder="أدخل الرمز مثل BAYT-5662" style="text-transform: uppercase;" />
+        <button class="btn-primary" style="width: auto; margin: 0; padding: 0 18px;" onclick="joinRoom()">دخول</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="switchView('home', this)"><span class="ico">🏠</span><span>الرئيسية</span></button>
+  <button class="nav-btn" onclick="switchView('history', this)"><span class="ico">🧾</span><span>السجل</span></button>
+  <button class="nav-btn" onclick="switchView('sync', this)"><span class="ico">💑</span><span>البيت والمشاركة</span></button>
+</nav>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h3 class="sec-title">⚙️ ضبط الميزانية والأسماء</h3>
+    <div class="form-grid">
+      <div>
+        <label>ميزانية البيت (ر.س)</label>
+        <input type="number" id="setHomeBudget" step="50" min="0" oninput="updateModalTotalPreview()" />
+      </div>
+      <div>
+        <label>ميزانية السيارة (ر.س)</label>
+        <input type="number" id="setCarBudget" step="50" min="0" oninput="updateModalTotalPreview()" />
+      </div>
+      <div class="full" style="background:#f0fdf4; border:1px solid #bbf7d0; padding:8px 12px; border-radius:10px; font-size:13px; font-weight:700; color:#166534; display:flex; justify-content:space-between;">
+        <span>الميزانية الإجمالية المحسوبة:</span>
+        <span id="modalTotalPreview">3,000 ر.س</span>
+      </div>
+      <div class="full">
+        <label>نطاق تطبيق الميزانية:</label>
+        <div class="scope-box">
+          <label class="scope-opt">
+            <input type="radio" name="budgetScope" value="month" checked />
+            <span>تطبيق على الشهر المحدد حالياً فقط (<span id="modalMonthLabel"></span>)</span>
+          </label>
+          <label class="scope-opt">
+            <input type="radio" name="budgetScope" value="default" />
+            <span>اعتمادها كميزانية أساسية لجميع الشهور</span>
+          </label>
+        </div>
+      </div>
+      <div>
+        <label>اسم الزوج</label>
+        <input type="text" id="setHusbandName" />
+      </div>
+      <div>
+        <label>اسم الزوجة</label>
+        <input type="text" id="setWifeName" />
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top: 16px;">
+      <button class="btn-sec" onclick="closeSettings()">إلغاء</button>
+      <button class="btn-primary" style="margin: 0; flex: 1;" onclick="saveSettings()">حفظ التعديلات</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CATEGORIES = [
+    { id: 'groceries', name: 'مقاضي البيت', type: 'متغيرة', group: 'home', icon: '🛒' },
+    { id: 'telecom', name: 'فاتورة اتصالات وإنترنت', type: 'ثابتة', group: 'home', icon: '📶' },
+    { id: 'electricity', name: 'فاتورة كهرباء', type: 'متغيرة', group: 'home', icon: '⚡' },
+    { id: 'savings', name: 'ادخار واستثمار', type: 'متغيرة', group: 'home', icon: '💰' },
+    { id: 'emergency', name: 'طوارئ', type: 'ثابتة', group: 'home', icon: '🛟' },
+    { id: 'entertainment', name: 'ترفيه', type: 'متغيرة', group: 'home', icon: '🎉' },
+    { id: 'car', name: 'السيارة والبنزين', type: 'مستقلة', group: 'car', icon: '⛽' }
+  ];
+
+  const API_BASE = 'https://kvdb.io/A9xK2mP7qR4tV8wZ1nB5cX/';
+  let roomCode = localStorage.getItem('bayt_room_code') || 'BAYT-5662';
+  let currentPayer = 'husband';
+  let currentFilter = 'all';
+  let selectedMonth = new Date().toISOString().slice(0, 7);
+
+  let state = {
+    husbandName: 'الزوج',
+    wifeName: 'الزوجة',
+    homeBudget: 2000,
+    carBudget: 1000,
+    monthlyBudgets: {}, // { '2026-12': { home: 2200, car: 1000 } }
+    expenses: []
+  };
+
+  function getActiveBudgets(month = selectedMonth) {
+    const custom = state.monthlyBudgets && state.monthlyBudgets[month];
+    return {
+      home: custom && custom.home !== undefined ? Number(custom.home) : (Number(state.homeBudget) || 2000),
+      car: custom && custom.car !== undefined ? Number(custom.car) : (Number(state.carBudget) || 1000)
+    };
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function initMonths() {
+    const sel = document.getElementById('monthSelect');
+    const now = new Date();
+    sel.innerHTML = '';
+    for (let i = -2; i <= 4; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+      const val = d.toISOString().slice(0, 7);
+      const label = d.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long' });
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = label;
+      if (val === selectedMonth) opt.selected = true;
+      sel.appendChild(opt);
+    }
+    sel.onchange = (e) => { selectedMonth = e.target.value; render(); };
+  }
+
+  function initCategoriesSelect() {
+    const sel = document.getElementById('catInput');
+    sel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+  }
+
+  function selectPayer(p) {
+    currentPayer = p;
+    document.getElementById('btnPayerH').className = 'payer-btn' + (p === 'husband' ? ' active-h' : '');
+    document.getElementById('btnPayerW').className = 'payer-btn' + (p === 'wife' ? ' active-w' : '');
+  }
+
+  async function syncFromCloud() {
+    try {
+      const res = await fetch(API_BASE + encodeURIComponent(roomCode));
+      if (res.ok) {
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.expenses)) {
+          state = { ...state, ...remote };
+          if (!state.monthlyBudgets) state.monthlyBudgets = {};
+          localStorage.setItem('bayt_data_' + roomCode, JSON.stringify(state));
+          render();
+        }
+      }
+      document.getElementById('syncStatusText').textContent = 'متزامن • ' + roomCode;
+    } catch (e) {
+      document.getElementById('syncStatusText').textContent = 'حفظ محلي • ' + roomCode;
+    }
+  }
+
+  async function pushToCloud() {
+    localStorage.setItem('bayt_data_' + roomCode, JSON.stringify(state));
+    try {
+      await fetch(API_BASE + encodeURIComponent(roomCode), {
+        method: 'POST',
+        body: JSON.stringify(state)
+      });
+      document.getElementById('syncStatusText').textContent = 'متزامن • ' + roomCode;
+    } catch (e) {
+      document.getElementById('syncStatusText').textContent = 'حفظ محلي • ' + roomCode;
+    }
+  }
+
+  async function quickAdjustBudget(type, delta) {
+    const cur = getActiveBudgets(selectedMonth);
+    const nextHome = type === 'home' ? Math.max(0, cur.home + delta) : cur.home;
+    const nextCar = type === 'car' ? Math.max(0, cur.car + delta) : cur.car;
+    if (!state.monthlyBudgets) state.monthlyBudgets = {};
+    state.monthlyBudgets[selectedMonth] = { home: nextHome, car: nextCar };
+    render();
+    showToast(`تم تعديل ميزانية ${type === 'home' ? 'البيت' : 'السيارة'} للشهر الحالي (${delta > 0 ? '+' + delta : delta} ر.س)`);
+    await pushToCloud();
+  }
+
+  document.getElementById('expenseForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const amount = parseFloat(document.getElementById('amountInput').value);
+    if (!amount || amount <= 0) return;
+    const catId = document.getElementById('catInput').value;
+    const note = document.getElementById('noteInput').value.trim();
+
+    state.expenses.unshift({
+      id: Date.now().toString(),
+      month: selectedMonth,
+      amount,
+      catId,
+      note,
+      payer: currentPayer,
+      date: new Date().toLocaleDateString('ar-SA', { day: 'numeric', month: 'short' })
+    });
+
+    document.getElementById('amountInput').value = '';
+    document.getElementById('noteInput').value = '';
+    render();
+    showToast('تم تسجيل المصروف ✅');
+    await pushToCloud();
+  };
+
+  async function deleteExpense(id) {
+    state.expenses = state.expenses.filter(x => x.id !== id);
+    render();
+    showToast('تم حذف العملية');
+    await pushToCloud();
+  }
+
+  function render() {
+    const monthExp = state.expenses.filter(x => x.month === selectedMonth);
+    const { home: homeBudget, car: carBudget } = getActiveBudgets(selectedMonth);
+    const totalBudget = homeBudget + carBudget;
+
+    let homeSpent = 0, carSpent = 0, hTotal = 0, wTotal = 0;
+    monthExp.forEach(x => {
+      if (x.catId === 'car') carSpent += x.amount;
+      else homeSpent += x.amount;
+      if (x.payer === 'husband') hTotal += x.amount;
+      else wTotal += x.amount;
+    });
+
+    const totalSpent = homeSpent + carSpent;
+    const totalRem = totalBudget - totalSpent;
+    const totalPct = totalBudget > 0 ? Math.min(100, Math.round((totalSpent / totalBudget) * 100)) : 0;
+
+    document.getElementById('totalRemaining').textContent = totalRem.toLocaleString() + ' ر.س';
+    document.getElementById('totalSpent').textContent = totalSpent.toLocaleString() + ' ر.س';
+    document.getElementById('totalBudgetDisplay').textContent = totalBudget.toLocaleString() + ' ر.س';
+    const bar = document.getElementById('totalBar');
+    bar.style.width = totalPct + '%';
+    bar.style.background = totalPct > 90 ? '#f87171' : totalPct > 75 ? '#fbbf24' : '#4ade80';
+
+    // Home Split
+    const homeRem = homeBudget - homeSpent;
+    const homePct = homeBudget > 0 ? Math.min(100, Math.round((homeSpent / homeBudget) * 100)) : 0;
+    document.getElementById('homeRem').textContent = homeRem.toLocaleString() + ' ر.س';
+    document.getElementById('homeSpent').textContent = homeSpent.toLocaleString();
+    document.getElementById('homeBudget').textContent = homeBudget.toLocaleString();
+    document.getElementById('homePct').textContent = homePct + '%';
+    document.getElementById('homeBar').style.width = homePct + '%';
+
+    // Car Split
+    const carRem = carBudget - carSpent;
+    const carPct = carBudget > 0 ? Math.min(100, Math.round((carSpent / carBudget) * 100)) : 0;
+    document.getElementById('carRem').textContent = carRem.toLocaleString() + ' ر.س';
+    document.getElementById('carSpent').textContent = carSpent.toLocaleString();
+    document.getElementById('carBudget').textContent = carBudget.toLocaleString();
+    document.getElementById('carPct').textContent = carPct + '%';
+    document.getElementById('carBar').style.width = carPct + '%';
+
+    // Names & Payers
+    document.getElementById('btnPayerH').textContent = '👨 ' + state.husbandName;
+    document.getElementById('btnPayerW').textContent = '👩 ' + state.wifeName;
+    document.getElementById('labelHusbandSummary').textContent = '👨 دفع ' + state.husbandName;
+    document.getElementById('labelWifeSummary').textContent = '👩 دفعت ' + state.wifeName;
+    document.getElementById('filterH').textContent = state.husbandName;
+    document.getElementById('filterW').textContent = state.wifeName;
+    document.getElementById('husbandTotal').textContent = hTotal.toLocaleString() + ' ر.س';
+    document.getElementById('wifeTotal').textContent = wTotal.toLocaleString() + ' ر.س';
+    document.getElementById('roomCodeDisplay').textContent = roomCode;
+
+    // Categories List
+    const catContainer = document.getElementById('categoriesList');
+    catContainer.innerHTML = CATEGORIES.map(c => {
+      const spent = monthExp.filter(x => x.catId === c.id).reduce((s, x) => s + x.amount, 0);
+      const base = c.group === 'car' ? carBudget : homeBudget;
+      const pct = base > 0 ? Math.min(100, Math.round((spent / base) * 100)) : 0;
+      const badgeClass = c.group === 'car' ? 'type-car' : (c.type === 'ثابتة' ? 'type-fixed' : 'type-var');
+      const fillCol = c.group === 'car' ? 'var(--car)' : 'var(--primary)';
+      return `
+        <div class="cat-item">
+          <div class="cat-top">
+            <span class="cat-name">${c.icon} ${c.name} <span class="badge-type ${badgeClass}">${c.type}</span></span>
+            <strong>${spent.toLocaleString()} ر.س</strong>
+          </div>
+          <div class="mini-bar"><div class="mini-fill" style="width:${pct}%; background:${fillCol};"></div></div>
+        </div>
+      `;
+    }).join('');
+
+    // Transactions List
+    const filtered = monthExp.filter(x => {
+      if (currentFilter === 'husband') return x.payer === 'husband';
+      if (currentFilter === 'wife') return x.payer === 'wife';
+      if (currentFilter === 'car') return x.catId === 'car';
+      return true;
+    });
+
+    const txContainer = document.getElementById('txList');
+    if (!filtered.length) {
+      txContainer.innerHTML = '<p style="text-align:center; color:var(--muted); font-size:13px; padding:16px 0;">لا توجد مصاريف مسجلة في هذا القسم</p>';
+    } else {
+      txContainer.innerHTML = filtered.map(x => {
+        const cat = CATEGORIES.find(c => c.id === x.catId) || CATEGORIES[0];
+        const payerLabel = x.payer === 'husband' ? `<span class="tag-h">${state.husbandName}</span>` : `<span class="tag-w">${state.wifeName}</span>`;
+        return `
+          <div class="tx-item">
+            <div class="tx-info">
+              <div class="tx-title">${cat.icon} ${x.note || cat.name}</div>
+              <div class="tx-meta">${cat.name} • ${payerLabel} • ${x.date}</div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amt">${x.amount.toLocaleString()} ر.س</span>
+              <button class="del-btn" onclick="deleteExpense('${x.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  function switchView(name, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('view-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function setFilter(f, btn) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-row .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function updateModalTotalPreview() {
+    const h = parseFloat(document.getElementById('setHomeBudget').value) || 0;
+    const c = parseFloat(document.getElementById('setCarBudget').value) || 0;
+    document.getElementById('modalTotalPreview').textContent = (h + c).toLocaleString() + ' ر.س';
+  }
+
+  function openSettings() {
+    const cur = getActiveBudgets(selectedMonth);
+    const selOpt = document.getElementById('monthSelect').selectedOptions[0];
+    document.getElementById('modalMonthLabel').textContent = selOpt ? selOpt.textContent : selectedMonth;
+    document.getElementById('setHusbandName').value = state.husbandName;
+    document.getElementById('setWifeName').value = state.wifeName;
+    document.getElementById('setHomeBudget').value = cur.home;
+    document.getElementById('setCarBudget').value = cur.car;
+    updateModalTotalPreview();
+    document.getElementById('settingsModal').classList.add('open');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('open');
+  }
+
+  async function saveSettings() {
+    state.husbandName = document.getElementById('setHusbandName').value.trim() || 'الزوج';
+    state.wifeName = document.getElementById('setWifeName').value.trim() || 'الزوجة';
+    const newHome = Math.max(0, parseFloat(document.getElementById('setHomeBudget').value) || 0);
+    const newCar = Math.max(0, parseFloat(document.getElementById('setCarBudget').value) || 0);
+    const scope = document.querySelector('input[name="budgetScope"]:checked').value;
+
+    if (!state.monthlyBudgets) state.monthlyBudgets = {};
+
+    if (scope === 'default') {
+      state.homeBudget = newHome;
+      state.carBudget = newCar;
+      delete state.monthlyBudgets[selectedMonth];
+    } else {
+      state.monthlyBudgets[selectedMonth] = { home: newHome, car: newCar };
+    }
+
+    closeSettings();
+    render();
+    showToast('تم حفظ الميزانية ✅');
+    await pushToCloud();
+  }
+
+  function copyRoomCode() {
+    navigator.clipboard.writeText(roomCode);
+    showToast('تم نسخ الرمز: ' + roomCode);
+  }
+
+  async function joinRoom() {
+    const val = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+    if (!val) return;
+    roomCode = val;
+    localStorage.setItem('bayt_room_code', roomCode);
+    document.getElementById('joinCodeInput').value = '';
+    showToast('جاري الربط مع ' + roomCode);
+    await syncFromCloud();
+    render();
+  }
+
+  function shareWhatsApp() {
+    const monthExp = state.expenses.filter(x => x.month === selectedMonth);
+    const { home: hb, car: cb } = getActiveBudgets(selectedMonth);
+    const homeSpent = monthExp.filter(x => x.catId !== 'car').reduce((s, x) => s + x.amount, 0);
+    const carSpent = monthExp.filter(x => x.catId === 'car').reduce((s, x) => s + x.amount, 0);
+    const msg = `📊 *ملخص مصاريف البيت (${selectedMonth})*\n` +
+      `🏡 البيت: صُرف ${homeSpent} من ${hb} ر.س (المتبقي ${hb - homeSpent} ر.س)\n` +
+      `⛽ السيارة: صُرف ${carSpent} من ${cb} ر.س (المتبقي ${cb - carSpent} ر.س)\n` +
+      `🔑 رمز البيت: ${roomCode}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  function exportCSV() {
+    const monthExp = state.expenses.filter(x => x.month === selectedMonth);
+    let csv = '\uFEFFالتاريخ,التصنيف,البيان,الدافع,المبلغ\n';
+    monthExp.forEach(x => {
+      const cat = CATEGORIES.find(c => c.id === x.catId)?.name || '';
+      const payer = x.payer === 'husband' ? state.husbandName : state.wifeName;
+      csv += `${x.date},${cat},"${x.note || ''}",${payer},${x.amount}\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `مصاريف_${selectedMonth}.csv`;
+    a.click();
+  }
+
+  // Boot
+  const cached = localStorage.getItem('bayt_data_' + roomCode);
+  if (cached) { try { state = { ...state, ...JSON.parse(cached) }; } catch(e){} }
+  initMonths();
+  initCategoriesSelect();
+  render();
+  syncFromCloud();
+  setInterval(syncFromCloud, 8000);
+</script>
+</body>
+</html>
