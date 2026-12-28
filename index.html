@@ -42,6 +42,7 @@
       border-radius: 20px; display: inline-flex; align-items: center; gap: 5px;
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; display: inline-block; }
+    .dot.err { background: #f87171; }
     .header-controls { display: flex; gap: 8px; align-items: center; }
     .month-select {
       background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);
@@ -226,7 +227,7 @@
   <div class="header-top">
     <div>
       <div class="header-title">🏠 مصاريف البيت</div>
-      <div class="sync-badge"><span class="dot"></span> <span id="syncStatusText">متصل • BAYT-5662</span></div>
+      <div class="sync-badge"><span class="dot" id="syncDot"></span> <span id="syncStatusText">جاري الاتصال...</span></div>
     </div>
     <div class="header-controls">
       <select id="monthSelect" class="month-select"></select>
@@ -431,7 +432,8 @@
     { id: 'car', name: 'السيارة والبنزين', type: 'مستقلة', group: 'car', icon: '⛽' }
   ];
 
-  const API_BASE = 'https://kvdb.io/A9xK2mP7qR4tV8wZ1nB5cX/';
+  const FIREBASE_URL = 'https://jrhome-110a8-default-rtdb.asia-southeast1.firebasedatabase.app/';
+
   let roomCode = localStorage.getItem('bayt_room_code') || 'BAYT-5662';
   let currentPayer = 'husband';
   let currentFilter = 'all';
@@ -442,7 +444,7 @@
     wifeName: 'الزوجة',
     homeBudget: 2000,
     carBudget: 1000,
-    monthlyBudgets: {}, // { '2026-12': { home: 2200, car: 1000 } }
+    monthlyBudgets: {},
     expenses: []
   };
 
@@ -459,6 +461,12 @@
     t.textContent = msg;
     t.classList.add('show');
     setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function setSyncBadge(ok, text) {
+    const dot = document.getElementById('syncDot');
+    dot.className = ok ? 'dot' : 'dot err';
+    document.getElementById('syncStatusText').textContent = text;
   }
 
   function initMonths() {
@@ -491,32 +499,40 @@
 
   async function syncFromCloud() {
     try {
-      const res = await fetch(API_BASE + encodeURIComponent(roomCode));
-      if (res.ok) {
-        const remote = await res.json();
-        if (remote && Array.isArray(remote.expenses)) {
-          state = { ...state, ...remote };
-          if (!state.monthlyBudgets) state.monthlyBudgets = {};
-          localStorage.setItem('bayt_data_' + roomCode, JSON.stringify(state));
-          render();
-        }
+      const res = await fetch(`${FIREBASE_URL}rooms/${encodeURIComponent(roomCode)}.json?t=${Date.now()}`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const remote = await res.json();
+      if (remote && typeof remote === 'object') {
+        state = {
+          husbandName: remote.husbandName || 'الزوج',
+          wifeName: remote.wifeName || 'الزوجة',
+          homeBudget: remote.homeBudget ?? 2000,
+          carBudget: remote.carBudget ?? 1000,
+          monthlyBudgets: remote.monthlyBudgets || {},
+          expenses: Array.isArray(remote.expenses) ? remote.expenses : []
+        };
+        localStorage.setItem('bayt_data_' + roomCode, JSON.stringify(state));
+        render();
       }
-      document.getElementById('syncStatusText').textContent = 'متزامن • ' + roomCode;
+      setSyncBadge(true, 'متزامن لحظياً • ' + roomCode);
     } catch (e) {
-      document.getElementById('syncStatusText').textContent = 'حفظ محلي • ' + roomCode;
+      setSyncBadge(false, 'تعذر الاتصال • ' + roomCode);
     }
   }
 
   async function pushToCloud() {
     localStorage.setItem('bayt_data_' + roomCode, JSON.stringify(state));
     try {
-      await fetch(API_BASE + encodeURIComponent(roomCode), {
-        method: 'POST',
+      const res = await fetch(`${FIREBASE_URL}rooms/${encodeURIComponent(roomCode)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(state)
       });
-      document.getElementById('syncStatusText').textContent = 'متزامن • ' + roomCode;
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setSyncBadge(true, 'متزامن لحظياً • ' + roomCode);
     } catch (e) {
-      document.getElementById('syncStatusText').textContent = 'حفظ محلي • ' + roomCode;
+      setSyncBadge(false, 'فشل المزامنة • ' + roomCode);
+      showToast('⚠️ تعذر الحفظ السحابي، تأكد من وضع الاختبار في Firebase');
     }
   }
 
@@ -774,7 +790,7 @@
   initCategoriesSelect();
   render();
   syncFromCloud();
-  setInterval(syncFromCloud, 8000);
+  setInterval(syncFromCloud, 4000);
 </script>
 </body>
 </html>
